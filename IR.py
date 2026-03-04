@@ -25,11 +25,7 @@ class IR:
         new_node = node(name, op, inputs, output_shape, params)
         self.nodes.append(new_node)
 
-    
-    def add_node(self, node):
-        self.nodes.append(node)
-        
-    
+
 
 def fx_to_ir(model, sample_in):
     traced = fx.symbolic_trace(model)
@@ -39,9 +35,21 @@ def fx_to_ir(model, sample_in):
 
 
     ir = IR()
+    # ir.input_name = traced.graph.nodes[0].name  
+
     for node in traced.graph.nodes:
 
-        if node.op == 'call_module':
+        if node.op == "placeholder":
+            shape = tuple(node.meta['tensor_meta'].shape)
+            ir.add_node(
+                name=node.name,
+                op="input",
+                inputs=[],
+                output_shape=shape
+            )
+            ir.input_name = node.name  
+
+        elif node.op == 'call_module':
 
             if isinstance(modules[node.target], nn.Linear):
                 shape = tuple(node.meta['tensor_meta'].shape) if 'tensor_meta' in node.meta else None
@@ -67,8 +75,8 @@ def fx_to_ir(model, sample_in):
                     inputs=[arg.name for arg in node.args],
                     output_shape=shape
                 )
-            elif node.op == "output":
-                ir.output_name = node.args[0].name
+        elif node.op == "output":
+            ir.output_name = node.args[0].name
 
             
         
