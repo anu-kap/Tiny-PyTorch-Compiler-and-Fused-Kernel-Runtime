@@ -1,7 +1,7 @@
 import numpy as np
 import torch
-from trace import MLP
-from IR import fx_to_ir
+from frontend.trace import MLP
+from frontend.IR import fx_to_ir
 
 def interpret_ir(ir, x_np):
     buffers = {ir.input_name: x_np}
@@ -9,24 +9,32 @@ def interpret_ir(ir, x_np):
     for node in ir.nodes:
         # print(buffers)
         print(f"Processing node: {node.name}, op: {node.op}, inputs: {node.inputs}, output_shape: {node.output_shape}")
+        
         if node.op == "input":
             continue
         
         elif node.op == "linear":
+
             x = buffers[node.inputs[0]]
+
             W = node.params["weight"]
             b = node.params["bias"]
+
             out = x @ W.T + b
+
             buffers[node.name] = out
         
         elif node.op == "relu":
+
             x = buffers[node.inputs[0]]
+
             buffers[node.name] = np.maximum(x, 0)
     
     return buffers[ir.output_name]
 
-# Verify
+
 x = torch.randn(1, 128)
+
 x_np = x.numpy()
 
 model = MLP()

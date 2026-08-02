@@ -13,17 +13,21 @@ class node:
         self.output_shape = output_shape
         self.params = params or {}
 
-        self.buffer = None  
+        self.offset = None  # byte offset into the arena, filled in by plan_memory
 
 class IR:
     def __init__(self):
         self.nodes = []
         self.input_name = None
         self.output_name = None
+        self.arena_size = 0  # bytes, filled in by plan_memory
 
     def add_node(self, name, op, inputs, output_shape, params=None):
         new_node = node(name, op, inputs, output_shape, params)
         self.nodes.append(new_node)
+
+    def get(self, name):
+        return next(n for n in self.nodes if n.name == name)
 
 
 

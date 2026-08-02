@@ -21,13 +21,16 @@ class MLP(nn.Module):
         return out
     
 
-model = MLP()
-traced = fx.symbolic_trace(model)
+# Everything below is the scratch demo from when I was figuring out FX.
+# It's guarded so `from frontend.trace import MLP` stays silent.
+if __name__ == "__main__":
+    model = MLP()
+    traced = fx.symbolic_trace(model)
 
-sample_input = torch.randn(1, 128)
-ShapeProp(traced).propagate(sample_input)
+    sample_input = torch.randn(1, 128)
+    ShapeProp(traced).propagate(sample_input)
 
-print(traced.graph)
+    print(traced.graph)
 
 # for node in traced.graph.nodes:
 #     print(node)
@@ -38,8 +41,8 @@ print(traced.graph)
 #             print(f"Linear layer with in_features={module.in_features} and out_features={module.out_features}")
 
 
-for node in traced.graph.nodes:
-    print(node.name, node.op, node.target, node.args)
-    # if hasattr(node, 'meta') and 'tensor_meta' in node.meta:
-    #     shape = node.meta['tensor_meta'].shape
-    #     print(f"{node.name}: output shape {shape}")
+    for node in traced.graph.nodes:
+        print(node.name, node.op, node.target, node.args)
+        # if hasattr(node, 'meta') and 'tensor_meta' in node.meta:
+        #     shape = node.meta['tensor_meta'].shape
+        #     print(f"{node.name}: output shape {shape}")
